@@ -112,6 +112,7 @@ StyleCopReport.xml
 *.tli
 *.tlh
 *.tmp
+*.test
 *.tmp_proj
 *_wpftmp.csproj
 *.log

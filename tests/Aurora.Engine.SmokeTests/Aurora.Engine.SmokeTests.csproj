@@ -7,6 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Aurora.Engine\Aurora.Engine.csproj" />
+    <ProjectReference Include="../../src/Aurora.Engine/Aurora.Engine.csproj" />
   </ItemGroup>
 </Project>

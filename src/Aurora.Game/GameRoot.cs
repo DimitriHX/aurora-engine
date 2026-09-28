@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Aurora.Engine.Input;
 using Aurora.Engine.Camera;
@@ -14,10 +14,10 @@ public class GameRoot : Microsoft.Xna.Framework.Game
 {
     private readonly GraphicsDeviceManager _graphics;
     
-    private SpriteBatch _spriteBatch = null;
-    private InputManager _input = null;
-    private Camera2D _camera = null;
-    private SceneManager _sceneManager = null;
+    private SpriteBatch _spriteBatch = null!;
+    private InputManager _input = null!;
+    private Camera2D _camera = null!;
+    private SceneManager _sceneManager = null!;
     private AssetManager _assets = null!;
 
     public GameRoot()

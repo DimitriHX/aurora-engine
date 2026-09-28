@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch Aurora.Game",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Aurora.Game/bin/Debug/net8.0/Aurora.Game.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Aurora.Game",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    },
+    {
+      "name": "Run Aurora.Engine.SmokeTests",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/tests/Aurora.Engine.SmokeTests/bin/Debug/net8.0/Aurora.Engine.SmokeTests.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/tests/Aurora.Engine.SmokeTests",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    }
+  ]
+}

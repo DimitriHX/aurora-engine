@@ -196,7 +196,7 @@ public class WorldScene : Scene
 
     private TileLayer GetRequiredLayer(string name)
     {
-        TileLayer layer = _map.GetLayer(name);
+        TileLayer? layer = _map.GetLayer(name);
 
         if (layer == null)
         {
@@ -211,7 +211,7 @@ public class WorldScene : Scene
     private static T GetRequiredComponent<T>(Entity entity)
         where T : class
     {
-        T component = entity.GetComponent<T>();
+        T? component = entity.GetComponent<T>();
 
         if (component == null)
         {

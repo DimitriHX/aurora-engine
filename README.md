@@ -108,6 +108,55 @@ Crear un framework RPG 2D modular capaz de soportar:
 
 ---
 
+# Desarrollo y Multiplataforma (Linux + Windows)
+
+## Prerrequisitos
+
+- [.NET SDK 8.0](https://dotnet.microsoft.com/download) (o superior con soporte de roll-forward).
+- **En Linux** (librerías nativas para MonoGame DesktopGL):
+  - Ubuntu/Debian: `sudo apt install libsdl2-2.0-0 libopenal1`
+  - Arch/CachyOS: `sudo pacman -S sdl2 openal`
+  - Fedora: `sudo dnf install SDL2 openal-soft`
+
+## Flujo de Trabajo
+
+### 1. Restaurar herramientas de MonoGame (MGCB)
+```bash
+dotnet tool restore
+```
+
+### 2. Compilar el proyecto completo
+```bash
+dotnet build AuroraEngine.sln
+```
+
+### 3. Ejecutar el juego
+```bash
+dotnet run --project src/Aurora.Game
+```
+
+### 4. Ejecutar pruebas
+```bash
+dotnet run --project tests/Aurora.Engine.SmokeTests
+```
+
+### 5. Edición de contenido (MGCB Editor)
+```bash
+dotnet mgcb-editor src/Aurora.Game/Content/Content.mgcb
+```
+
+### 6. Publicación autocontenida (Distribución)
+- **Para Linux**:
+  ```bash
+  dotnet publish src/Aurora.Game -c Release -r linux-x64 --self-contained
+  ```
+- **Para Windows**:
+  ```bash
+  dotnet publish src/Aurora.Game -c Release -r win-x64 --self-contained
+  ```
+
+---
+
 # Licencia
 
-Pendiente.
+[MIT License](LICENSE)
