@@ -1,36 +1,37 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Aurora.Engine.Input;
-using Aurora.Engine.Camera;
 using System;
+using System.IO;
 using Aurora.Engine.Scenes;
+using Aurora.Game.Composition;
 using Aurora.Game.Scenes;
-using Aurora.Engine.Assets;
+using Microsoft.Xna.Framework;
 
 namespace Aurora.Game;
 
-// debido a problemas de compatibilidad asignar la ruta completa de tip Game
 public class GameRoot : Microsoft.Xna.Framework.Game
 {
     private readonly GraphicsDeviceManager _graphics;
-    
-    private SpriteBatch _spriteBatch = null!;
-    private InputManager _input = null!;
-    private Camera2D _camera = null!;
-    private SceneManager _sceneManager = null!;
-    private AssetManager _assets = null!;
+    private readonly SceneManager _sceneManager;
+    private readonly GameConfig _config;
+    private ServiceRegistry? _services;
 
     public GameRoot()
     {
         _graphics = new GraphicsDeviceManager(this);
+        _sceneManager = new SceneManager();
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-
         Window.Title = "Aurora Engine";
 
-        _graphics.PreferredBackBufferWidth = 1280;
-        _graphics.PreferredBackBufferHeight = 720;
+        string configPath = Path.Combine(AppContext.BaseDirectory, "Content", "game.json");
+        _config = File.Exists(configPath)
+            ? GameConfig.Load(configPath)
+            : File.Exists("Content/game.json")
+                ? GameConfig.Load("Content/game.json")
+                : new GameConfig();
+
+        _graphics.PreferredBackBufferWidth = _config.Viewport.Width;
+        _graphics.PreferredBackBufferHeight = _config.Viewport.Height;
 
         IsFixedTimeStep = true;
         TargetElapsedTime = TimeSpan.FromSeconds(1d / 60d);
@@ -38,50 +39,35 @@ public class GameRoot : Microsoft.Xna.Framework.Game
 
     protected override void Initialize()
     {
-        _input = new InputManager();
-
-        _camera = new Camera2D();
-
-        _sceneManager = new SceneManager();
-
         base.Initialize();
     }
 
     protected override void LoadContent()
     {
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
-
-        _assets = new AssetManager(Content);
-
-        _sceneManager.ChangeScene(
-            new WorldScene(
-                _spriteBatch,
-                _input,
-                _camera,
-                _assets
-            )
-        );
+        _services = new ServiceRegistry(Content, GraphicsDevice, _config);
+        _sceneManager.ChangeScene(new WorldScene(_services));
     }
-
 
     protected override void Update(GameTime gameTime)
     {
-        _input.Update();
+        if (_services != null)
+        {
+            _services.Input.Update();
 
-        if (_input.ExitRequested())
-            Exit();
+            if (_services.Input.ExitRequested())
+            {
+                Exit();
+            }
+        }
 
         _sceneManager.Update(gameTime);
-
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(new Color(20, 20, 30));
-
         _sceneManager.Draw(gameTime);
-
         base.Draw(gameTime);
     }
 }

@@ -1,3 +1,4 @@
+using Aurora.Core;
 using Aurora.Engine.Components;
 using Aurora.Engine.Entities;
 using Microsoft.Xna.Framework;
@@ -25,7 +26,7 @@ public class AnimationSystem
             _ => 0
         };
 
-        if (!animation.isMoving)
+        if (!animation.IsMoving)
         {
             animation.CurrentFrame = 0;
             animation.Timer = 0f;

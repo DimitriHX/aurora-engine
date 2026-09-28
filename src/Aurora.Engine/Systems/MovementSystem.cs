@@ -1,5 +1,7 @@
+using Aurora.Core;
 using Aurora.Engine.Components;
 using Aurora.Engine.Entities;
+using Aurora.Engine.Extensions;
 using Aurora.Engine.Physics;
 using Aurora.Engine.Tilemaps;
 using Microsoft.Xna.Framework;
@@ -36,7 +38,7 @@ public class MovementSystem
         };
 
         Vector2 targetPosition =
-            entity.Transform.Position + offset;
+            (Vector2)entity.Transform.Position + offset;
 
         if (!_collisionSystem.CanMove(map, entity, targetPosition))
             return false;
@@ -62,16 +64,16 @@ public class MovementSystem
             movement.Speed *
             (float)gameTime.ElapsedGameTime.TotalSeconds;
         Vector2 remaining =
-            movement.TargetPosition - entity.Transform.Position;
+            movement.TargetPosition - (Vector2)entity.Transform.Position;
 
         if (remaining.LengthSquared() <= distance * distance)
         {
-            entity.Transform.Position = movement.TargetPosition;
+            entity.Transform.Position = movement.TargetPosition.ToNumerics();
             movement.Velocity = Vector2.Zero;
             movement.IsMoving = false;
             return;
         }
 
-        entity.Transform.Position += movement.Velocity * distance;
+        entity.Transform.Position = ((Vector2)entity.Transform.Position + movement.Velocity * distance).ToNumerics();
     }
 }

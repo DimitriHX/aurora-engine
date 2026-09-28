@@ -1,4 +1,3 @@
-﻿using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -13,76 +12,38 @@ public class TileRenderer
         _spriteBatch = spriteBatch;
     }
 
-    //public void Draw(
-    //    TileMap map,
-    //    TileSet tileSet
-    //    )
-    //{
-    //    for (int y = 0; y < map.Height; y++)
-    //    {
-    //        for (int x = 0; x < map.Width; x++)
-    //        {
-    //            int tileId = map.GetTile(x, y);
-
-    //            Rectangle source =
-    //                tileSet.GetSourceRectangle(tileId);
-
-    //            Rectangle destination = new(
-    //                x * map.TileSize,
-    //                y * map.TileSize,
-    //                map.TileSize,
-    //                map.TileSize
-    //            );
-    //            _spriteBatch.Draw(
-    //                tileSet.Texture,
-    //                destination,
-    //                source,
-    //                Color.White
-    //            );
-    //        }
-    //    }
-    //}
-
-    
     public void DrawLayer(
         TileMap map,
         TileLayer layer,
-        TileSet tileSet
-        )
+        TileSet tileSet)
     {
         for (int y = 0; y < map.Height; y++)
         {
             for (int x = 0; x < map.Width; x++)
             {
-                
-                int index =
-                    x + y * map.Width;
-
-                int tileId =
-                    layer.Tiles[index];
+                int index = x + y * map.Width;
+                int tileId = layer.Tiles[index];
 
                 if (tileId < 0)
                     continue;
 
-                Rectangle source =
-                    tileSet.GetSourceRectangle(tileId);
-
-                Rectangle destination = new(
-                        x * map.TileSize,
-                        y * map.TileSize,
-                        map.TileSize,
-                        map.TileSize
-                    );
-
+                Rectangle source = tileSet.GetSourceRectangle(tileId);
                 if (source == Rectangle.Empty)
                     continue;
 
+                Rectangle destination = new(
+                    x * map.TileSize,
+                    y * map.TileSize,
+                    map.TileSize,
+                    map.TileSize
+                );
+
                 _spriteBatch.Draw(
-                        tileSet.Texture,
-                        destination,
-                        source,
-                        Color.White
-                    );
+                    tileSet.Texture,
+                    destination,
+                    source,
+                    Color.White
+                );
             }
         }
     }
@@ -103,15 +64,12 @@ public class TileRenderer
                 int index = x + y * map.Width;
                 int tileId = layer.Tiles[index];
 
-                if (tileId < 0 ||
-                    !resource.TryResolveTile(tileId, out TileSet? tileSet))
+                if (tileId < 0 || !resource.TryResolveTile(tileId, out TileSet? tileSet))
                 {
                     continue;
                 }
 
-                Rectangle source =
-                    tileSet!.GetGlobalSourceRectangle(tileId);
-
+                Rectangle source = tileSet!.GetGlobalSourceRectangle(tileId);
                 if (source == Rectangle.Empty)
                     continue;
 

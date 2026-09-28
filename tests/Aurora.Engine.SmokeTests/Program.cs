@@ -1,3 +1,6 @@
+using Aurora.Core;
+using Aurora.Core.Physics;
+using BoundingBox = Aurora.Core.Physics.BoundingBox;
 using Aurora.Engine.Components;
 using Aurora.Engine.Entities;
 using Aurora.Engine.Physics;
@@ -6,8 +9,7 @@ using Aurora.Engine.Tilemaps;
 using Microsoft.Xna.Framework;
 
 Entity entity = new();
-entity.BoundingBox.Width = 32;
-entity.BoundingBox.Height = 32;
+entity.BoundingBox = new BoundingBox(32, 32);
 
 MovementComponent movement = new();
 entity.AddComponent(movement);
@@ -29,7 +31,7 @@ for (int i = 0; i < 3; i++)
 
 Assert(started, "The first grid step should start.");
 Assert(
-    entity.Transform.Position == new Vector2(32, 0),
+    (Vector2)entity.Transform.Position == new Vector2(32, 0),
     "The entity should finish exactly on the next tile."
 );
 Assert(
@@ -44,7 +46,7 @@ bool blocked =
 
 Assert(!blocked, "A solid tile should reject the movement.");
 Assert(
-    entity.Transform.Position == new Vector2(32, 0),
+    (Vector2)entity.Transform.Position == new Vector2(32, 0),
     "A blocked movement should not change the position."
 );
 

@@ -2,43 +2,36 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Aurora.Engine.Input;
 
-public class InputManager
+public class InputManager : IInputService
 {
-    private KeyboardState _keyboardState;
-    private KeyboardState _previousKeyboardState;
+    private readonly IInputSource _source;
+    private IInputState _keyboardState;
+    private IInputState _previousKeyboardState;
+
+    public InputManager(IInputSource? source = null)
+    {
+        _source = source ?? new DefaultKeyboardSource();
+        _keyboardState = _source.GetCurrentState();
+        _previousKeyboardState = _keyboardState;
+    }
 
     public void Update()
     {
         _previousKeyboardState = _keyboardState;
-        _keyboardState = Keyboard.GetState();
+        _keyboardState = _source.GetCurrentState();
     }
 
-    public bool Up()
-        => IsDown(Keys.W, Keys.Up);
+    public bool Up() => IsDown(Keys.W, Keys.Up);
+    public bool Down() => IsDown(Keys.S, Keys.Down);
+    public bool Left() => IsDown(Keys.A, Keys.Left);
+    public bool Right() => IsDown(Keys.D, Keys.Right);
 
-    public bool Down()
-        => IsDown(Keys.S, Keys.Down);
+    public bool UpPressed() => IsPressed(Keys.W, Keys.Up);
+    public bool DownPressed() => IsPressed(Keys.S, Keys.Down);
+    public bool LeftPressed() => IsPressed(Keys.A, Keys.Left);
+    public bool RightPressed() => IsPressed(Keys.D, Keys.Right);
 
-    public bool Left()
-        => IsDown(Keys.A, Keys.Left);
-
-    public bool Right()
-        => IsDown(Keys.D, Keys.Right);
-
-    public bool UpPressed()
-        => IsPressed(Keys.W, Keys.Up);
-
-    public bool DownPressed()
-        => IsPressed(Keys.S, Keys.Down);
-
-    public bool LeftPressed()
-        => IsPressed(Keys.A, Keys.Left);
-
-    public bool RightPressed()
-        => IsPressed(Keys.D, Keys.Right);
-
-    public bool ExitRequested()
-        => _keyboardState.IsKeyDown(Keys.Escape);
+    public bool ExitRequested() => _keyboardState.IsKeyDown(Keys.Escape);
 
     private bool IsDown(Keys primary, Keys secondary)
     {

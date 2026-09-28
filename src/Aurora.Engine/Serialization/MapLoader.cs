@@ -1,5 +1,5 @@
-﻿using System.Text.Json;
-
+using System.Text.Json;
+using Aurora.Core.IO;
 using Aurora.Engine.Tilemaps;
 
 namespace Aurora.Engine.Serialization;
@@ -7,17 +7,23 @@ namespace Aurora.Engine.Serialization;
 public class MapLoader
 {
     private const uint TiledFlipFlags = 0xE0000000;
+    private readonly IFileSystem _fileSystem;
+
+    public MapLoader(IFileSystem? fileSystem = null)
+    {
+        _fileSystem = fileSystem ?? new DefaultFileSystem();
+    }
 
     public TiledMapData LoadData(string path)
     {
-        if (!File.Exists(path))
+        if (!_fileSystem.Exists(path))
             throw new FileNotFoundException(
                 $"The Tiled map was not found: {path}",
                 path
             );
 
         string json =
-            File.ReadAllText(path);
+            _fileSystem.ReadAllText(path);
 
         TiledMapData? data =
             JsonSerializer.Deserialize<TiledMapData>(json);

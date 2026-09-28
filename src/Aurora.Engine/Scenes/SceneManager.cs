@@ -1,12 +1,12 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 
 namespace Aurora.Engine.Scenes;
 
 public class SceneManager
 {
-    public Scene? ActiveScene { get; private set; }
+    public IScene? ActiveScene { get; private set; }
 
-    public void ChangeScene(Scene newScene)
+    public void ChangeScene(IScene newScene)
     {
         ActiveScene?.Unload();
 

@@ -1,4 +1,4 @@
-﻿namespace Aurora.Engine.Entities;
+namespace Aurora.Core;
 
 public enum Direction
 {

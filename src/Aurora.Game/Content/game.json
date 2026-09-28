@@ -1,0 +1,27 @@
+{
+  "map": {
+    "name": "world",
+    "path": "Content/Maps/test_map.json",
+    "collisionLayer": "Collision"
+  },
+  "tilesets": {
+    "../tileset4.tsx": "Textures/tileset"
+  },
+  "layers": [
+    "Base",
+    "Ground",
+    "Objects",
+    "Top"
+  ],
+  "player": {
+    "spawn": [128, 128],
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frameCount": 2,
+    "texture": "Textures/player"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  }
+}

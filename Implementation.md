@@ -124,20 +124,20 @@ Objetivo: cumplir `docs/ARQUITECTURE.md`: Core sin dependencia gráfica.
 
 Tareas:
 
-- [ ] Quitar `PackageReference MonoGame.Framework.DesktopGL` de `src/Aurora.Core/Aurora.Core.csproj`.
-- [ ] Mover a Core (sin `Microsoft.Xna.Framework`):
+- [x] Quitar `PackageReference MonoGame.Framework.DesktopGL` de `src/Aurora.Core/Aurora.Core.csproj`.
+- [x] Mover a Core (sin `Microsoft.Xna.Framework`):
   - `Direction` (desde `Engine/Entities/Direction.cs`).
   - `BoundingBox` como `readonly struct` con validación.
   - `Transform` con propiedades `{ get; set; }`, no campos públicos.
   - `Result<T>` / `GameError` para reemplazar `throw InvalidDataException` dispersos.
   - `ILogger`, `IFileSystem` (abstrae `File.ReadAllText` que hoy está acoplado en `MapLoader`), helpers math.
-- [ ] Regla: prohibido `using Microsoft.Xna.Framework` en `Aurora.Core`. Verificar con:
+- [x] Regla: prohibido `using Microsoft.Xna.Framework` en `Aurora.Core`. Verificar con:
 
 ```bash
 rg "Microsoft.Xna.Framework" src/Aurora.Core || echo "Core limpio"
 ```
 
-- [ ] `Engine` adapta `using Aurora.Core;`, `Game` no usa tipos internos de Engine directamente.
+- [x] `Engine` adapta `using Aurora.Core;`, `Game` no usa tipos internos de Engine directamente.
 
 Aceptación: `dotnet build` pasa, `rg` no encuentra referencia gráfica en Core, `Engine -> Core` sin ciclos.
 
@@ -147,7 +147,7 @@ Aceptación: `dotnet build` pasa, `rg` no encuentra referencia gráfica en Core,
 
 Tareas:
 
-- [ ] Crear `src/Aurora.Game/Content/game.json`:
+- [x] Crear `src/Aurora.Game/Content/game.json`:
 
 ```json
 {
@@ -159,14 +159,14 @@ Tareas:
 }
 ```
 
-- [ ] Crear `src/Aurora.Game/Composition/`:
+- [x] Crear `src/Aurora.Game/Composition/`:
   - `MapBootstrap.cs`: lee `game.json` -> `TileMapManager.Add()` -> devuelve `TileMapResource`. Sin hardcodes.
   - `PlayerFactory.cs`: crea `SpriteEntity` + `MovementComponent` + `AnimationComponent` desde config.
   - `ServiceRegistry.cs`: DI ligera manual (`AssetManager`, `CollisionSystem`, `MovementSystem`, `AnimationSystem`, `TileRenderer`, `EntityRenderer`). Sin contenedor externo por simplicidad.
   - `CameraController.cs`: `CenterOn(playerPos, viewportSize)`; elimina `new Vector2(640,360)` mágico, usa tamaño real de ventana.
-- [ ] Crear `PlayerControllerSystem.cs` en Engine o Game: reemplaza `TryGetMovementDirection` (30 líneas de `if Pressed/Down`) por tabla de prioridad + estado `Pressed > Down`.
-- [ ] Refactor `GameRoot.cs`: inyección por ctor, eliminar `= null` + `null!` (`GameRoot.cs:17-21`), crear servicios en `Initialize()`, `SceneManager` con interfaz `IScene`.
-- [ ] Refactor `WorldScene.cs`: solo `Load/Update/Draw` orquestando servicios inyectados. Meta: <120 líneas, 0 `new Dictionary`, 0 rutas literales.
+- [x] Crear `PlayerControllerSystem.cs` en Engine o Game: reemplaza `TryGetMovementDirection` (30 líneas de `if Pressed/Down`) por tabla de prioridad + estado `Pressed > Down`.
+- [x] Refactor `GameRoot.cs`: inyección por ctor, eliminar `= null` + `null!` (`GameRoot.cs:17-21`), crear servicios en `Initialize()`, `SceneManager` con interfaz `IScene`.
+- [x] Refactor `WorldScene.cs`: solo `Load/Update/Draw` orquestando servicios inyectados. Meta: <120 líneas, 0 `new Dictionary`, 0 rutas literales.
 
 Antes (actual):
 
@@ -188,13 +188,13 @@ Aceptación: `WorldScene` sin literales de rutas/capas, testeable sin `SpriteBat
 
 Tareas:
 
-- [ ] Renombrar `AnimationComponent.isMoving` -> `IsMoving` (PascalCase).
-- [ ] `TileLayer.Tiles`, `TileMap._collisions`: exponer como propiedades, `private readonly`, validar rango y lanzar `ArgumentOutOfRangeException` en `GetTile/SetTile/SetCollision`. Hoy pueden dar `IndexOutOfRange`.
-- [ ] Documentar decisión `TileMap.IsSolid(x,y)` devuelve `true` fuera de rango (bordes sólidos).
-- [ ] `AssetManager`: `Load<T>(string)` genérico + `IDisposable` (`Content.Unload()` + `Dispose`), mantener cache `Dictionary<string,object>`.
-- [ ] Borrar bloque comentado `TileRenderer.cs:16-44`, `using System.Diagnostics` sin uso, decidir `TextureRenderer.cs`: borrar si `EntityRenderer + TileRenderer` lo cubren.
-- [ ] `InputManager`: extraer interfaz `IInputState` para poder mockear en tests (hoy llama `Keyboard.GetState()` directo).
-- [ ] `Camera2D`: añadir `ViewportSize + Zoom`, mantener snap a `int` para pixel-art.
+- [x] Renombrar `AnimationComponent.isMoving` -> `IsMoving` (PascalCase).
+- [x] `TileLayer.Tiles`, `TileMap._collisions`: exponer como propiedades, `private readonly`, validar rango y lanzar `ArgumentOutOfRangeException` en `GetTile/SetTile/SetCollision`. Hoy pueden dar `IndexOutOfRange`.
+- [x] Documentar decisión `TileMap.IsSolid(x,y)` devuelve `true` fuera de rango (bordes sólidos).
+- [x] `AssetManager`: `Load<T>(string)` genérico + `IDisposable` (`Content.Unload()` + `Dispose`), mantener cache `Dictionary<string,object>`.
+- [x] Borrar bloque comentado `TileRenderer.cs:16-44`, `using System.Diagnostics` sin uso, decidir `TextureRenderer.cs`: borrar si `EntityRenderer + TileRenderer` lo cubren.
+- [x] `InputManager`: extraer interfaz `IInputState` para poder mockear en tests (hoy llama `Keyboard.GetState()` directo).
+- [x] `Camera2D`: añadir `ViewportSize + Zoom`, mantener snap a `int` para pixel-art.
 
 Aceptación: sin warnings con `TreatWarningsAsErrors`, sin código muerto comentado.
 

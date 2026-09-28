@@ -1,8 +1,8 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 
 namespace Aurora.Engine.Scenes;
 
-public abstract class Scene
+public abstract class Scene : IScene
 {
     public virtual void Initialize()
     {
