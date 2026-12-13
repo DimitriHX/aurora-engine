@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Aurora.Engine.Input;
 using Aurora.Engine.Camera;
@@ -6,6 +6,8 @@ using System;
 using Aurora.Engine.Scenes;
 using Aurora.Game.Scenes;
 using Aurora.Engine.Assets;
+
+using Microsoft.Xna.Framework.Input;
 
 namespace Aurora.Game;
 
@@ -19,6 +21,7 @@ public class GameRoot : Microsoft.Xna.Framework.Game
     private Camera2D _camera = null;
     private SceneManager _sceneManager = null;
     private AssetManager _assets = null!;
+    private int _targetFps = 30;
 
     public GameRoot()
     {
@@ -27,13 +30,35 @@ public class GameRoot : Microsoft.Xna.Framework.Game
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
 
-        Window.Title = "Aurora Engine";
-
         _graphics.PreferredBackBufferWidth = 1280;
         _graphics.PreferredBackBufferHeight = 720;
 
+        // Configurar 30 FPS iniciales directamente sin aplicar cambios al dispositivo antes de su creación
         IsFixedTimeStep = true;
-        TargetElapsedTime = TimeSpan.FromSeconds(1d / 60d);
+        _graphics.SynchronizeWithVerticalRetrace = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1d / 30d);
+    }
+
+    public void SetTargetFps(int fps)
+    {
+        _targetFps = fps;
+        if (fps <= 0)
+        {
+            IsFixedTimeStep = false;
+            _graphics.SynchronizeWithVerticalRetrace = false;
+            if (GraphicsDevice != null)
+                _graphics.ApplyChanges();
+            Window.Title = "Aurora Engine [Unlocked FPS]";
+        }
+        else
+        {
+            IsFixedTimeStep = true;
+            _graphics.SynchronizeWithVerticalRetrace = true;
+            TargetElapsedTime = TimeSpan.FromSeconds(1d / fps);
+            if (GraphicsDevice != null)
+                _graphics.ApplyChanges();
+            Window.Title = $"Aurora Engine [{fps} FPS]";
+        }
     }
 
     protected override void Initialize()
@@ -70,6 +95,20 @@ public class GameRoot : Microsoft.Xna.Framework.Game
 
         if (_input.ExitRequested())
             Exit();
+
+        // Teclas para cambiar el límite de fotogramas (FPS) en tiempo real
+        if (_input.KeyPressed(Keys.F1))
+        {
+            SetTargetFps(30);
+        }
+        else if (_input.KeyPressed(Keys.F2))
+        {
+            SetTargetFps(60);
+        }
+        else if (_input.KeyPressed(Keys.F3))
+        {
+            SetTargetFps(0); // Ilimitados / Desbloqueado
+        }
 
         _sceneManager.Update(gameTime);
 

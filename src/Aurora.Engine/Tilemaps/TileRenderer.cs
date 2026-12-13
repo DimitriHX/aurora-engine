@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -70,8 +70,8 @@ public class TileRenderer
                 Rectangle destination = new(
                         x * map.TileSize,
                         y * map.TileSize,
-                        map.TileSize,
-                        map.TileSize
+                        map.TileSize + 1,
+                        map.TileSize + 1
                     );
 
                 if (source == Rectangle.Empty)
@@ -118,8 +118,8 @@ public class TileRenderer
                 Rectangle destination = new(
                     x * map.TileSize,
                     y * map.TileSize,
-                    map.TileSize,
-                    map.TileSize
+                    map.TileSize + 1,
+                    map.TileSize + 1
                 );
 
                 _spriteBatch.Draw(

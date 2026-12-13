@@ -13,6 +13,7 @@ using Aurora.Engine.Systems;
 using Aurora.Engine.Tilemaps;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace Aurora.Game.Scenes;
 
@@ -58,6 +59,12 @@ public class WorldScene : Scene
     {
         LoadMap();
         LoadPlayer();
+
+        // Configuración por defecto: ver 16x16 tiles en pantalla
+        _camera.ViewportWidth = 1280;
+        _camera.ViewportHeight = 720;
+        _camera.ConfigureView(16, 16, _map.TileSize);
+
         CenterCamera();
     }
 
@@ -65,6 +72,21 @@ public class WorldScene : Scene
     {
         UpdatePlayerMovement(gameTime);
         _animationSystem.Update(_player, gameTime);
+
+        // Cambiar dinámicamente el tamaño de la rejilla visible
+        if (_input.KeyPressed(Keys.D1))
+        {
+            _camera.ConfigureView(16, 16, _map.TileSize);
+        }
+        else if (_input.KeyPressed(Keys.D2))
+        {
+            _camera.ConfigureView(32, 32, _map.TileSize);
+        }
+        else if (_input.KeyPressed(Keys.D3))
+        {
+            _camera.ConfigureView(16, 32, _map.TileSize);
+        }
+
         CenterCamera();
     }
 
@@ -146,11 +168,47 @@ public class WorldScene : Scene
 
         _movementSystem.Update(_player, gameTime);
 
-        if (!movement.IsMoving &&
-            TryGetMovementDirection(out Direction direction))
+        if (TryGetMovementDirection(out Direction direction))
         {
-            animation.Direction = direction;
-            _movementSystem.TryStartMove(_player, _map, direction);
+            if (!movement.IsMoving)
+            {
+                if (movement.LastInputDirection != direction)
+                {
+                    // Giro in situ inmediato al cambiar la entrada estando quieto
+                    animation.Direction = direction;
+                    movement.PressDuration = 0f;
+                    movement.LastInputDirection = direction;
+                }
+                else
+                {
+                    // Acumular tiempo de pulsación para la misma dirección
+                    movement.PressDuration += (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+                    if (movement.PressDuration >= movement.MovementDelayThreshold)
+                    {
+                        if (_movementSystem.TryStartMove(_player, _map, direction))
+                        {
+                            animation.Direction = direction;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                // Si el personaje se está moviendo, registramos la entrada y acumulamos tiempo
+                if (movement.LastInputDirection != direction)
+                {
+                    movement.LastInputDirection = direction;
+                    movement.PressDuration = 0f;
+                }
+                movement.PressDuration += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            }
+        }
+        else
+        {
+            // Soltar la tecla resetea el temporizador de retardo
+            movement.PressDuration = 0f;
+            movement.LastInputDirection = null;
         }
 
         animation.isMoving = movement.IsMoving;
@@ -230,8 +288,9 @@ public class WorldScene : Scene
 
     private void CenterCamera()
     {
-        _camera.Position =
-            _player.Transform.Position -
-            new Vector2(640, 360);
+        // Usamos la posición entera del jugador para evitar desalineación subpixel con el renderizador de entidades
+        float px = (int)_player.Transform.Position.X;
+        float py = (int)_player.Transform.Position.Y;
+        _camera.Position = new Vector2(px, py) + new Vector2(_map.TileSize / 2f);
     }
 }
