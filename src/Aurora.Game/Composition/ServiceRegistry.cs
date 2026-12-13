@@ -5,6 +5,7 @@ using Aurora.Engine.Physics;
 using Aurora.Engine.Rendering;
 using Aurora.Engine.Systems;
 using Aurora.Engine.Tilemaps;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -36,7 +37,7 @@ public class ServiceRegistry
         SpriteBatch = new SpriteBatch(graphicsDevice);
         Assets = new AssetManager(content);
         Input = new InputManager();
-        Camera = new Camera2D();
+        Camera = new Camera2D(new Vector2(config.Viewport.Width, config.Viewport.Height));
         CameraController = new CameraController(Camera, config.Viewport);
         CollisionSystem = new CollisionSystem();
         MovementSystem = new MovementSystem(CollisionSystem);

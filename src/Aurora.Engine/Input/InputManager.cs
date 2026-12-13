@@ -33,6 +33,11 @@ public class InputManager : IInputService
 
     public bool ExitRequested() => _keyboardState.IsKeyDown(Keys.Escape);
 
+    public bool KeyPressed(Keys key)
+    {
+        return _keyboardState.IsKeyDown(key) && !_previousKeyboardState.IsKeyDown(key);
+    }
+
     private bool IsDown(Keys primary, Keys secondary)
     {
         return _keyboardState.IsKeyDown(primary) ||

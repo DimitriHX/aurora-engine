@@ -7,6 +7,7 @@ using Aurora.Engine.Tilemaps;
 using Aurora.Game.Composition;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace Aurora.Game.Scenes;
 
@@ -44,7 +45,9 @@ public class WorldScene : Scene
         );
         _entities.Add(_player);
 
-        _services.CameraController.CenterOn(_player.Transform.Position);
+        // Configuración por defecto: ver 16x16 tiles en pantalla
+        _services.Camera.ConfigureView(16, 16, map.TileSize);
+        _services.CameraController.CenterOn(_player.Transform.Position, map.TileSize);
     }
 
     public override void Update(GameTime gameTime)
@@ -54,15 +57,52 @@ public class WorldScene : Scene
         MovementComponent? movement = _player.GetComponent<MovementComponent>();
         AnimationComponent? animation = _player.GetComponent<AnimationComponent>();
 
-        if (movement != null && !movement.IsMoving &&
-            _services.PlayerController.TryGetMovementDirection(out Direction direction))
+        if (movement != null)
         {
-            if (animation != null)
+            if (_services.PlayerController.TryGetMovementDirection(out Direction direction))
             {
-                animation.Direction = direction;
-            }
+                if (!movement.IsMoving)
+                {
+                    if (movement.LastInputDirection != direction)
+                    {
+                        // Giro in situ inmediato al cambiar la entrada estando quieto
+                        if (animation != null)
+                        {
+                            animation.Direction = direction;
+                        }
+                        movement.PressDuration = 0f;
+                        movement.LastInputDirection = direction;
+                    }
+                    else
+                    {
+                        // Acumular tiempo de pulsación para la misma dirección
+                        movement.PressDuration += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            _services.MovementSystem.TryStartMove(_player, _world.Map, direction);
+                        if (movement.PressDuration >= movement.MovementDelayThreshold &&
+                            _services.MovementSystem.TryStartMove(_player, _world.Map, direction) &&
+                            animation != null)
+                        {
+                            animation.Direction = direction;
+                        }
+                    }
+                }
+                else
+                {
+                    // Si el personaje se está moviendo, registramos la entrada y acumulamos tiempo
+                    if (movement.LastInputDirection != direction)
+                    {
+                        movement.LastInputDirection = direction;
+                        movement.PressDuration = 0f;
+                    }
+                    movement.PressDuration += (float)gameTime.ElapsedGameTime.TotalSeconds;
+                }
+            }
+            else
+            {
+                // Soltar la tecla resetea el temporizador de retardo
+                movement.PressDuration = 0f;
+                movement.LastInputDirection = null;
+            }
         }
 
         if (animation != null && movement != null)
@@ -75,7 +115,21 @@ public class WorldScene : Scene
             _services.AnimationSystem.Update(_player, gameTime);
         }
 
-        _services.CameraController.CenterOn(_player.Transform.Position);
+        // Cambiar dinámicamente el tamaño de la rejilla visible
+        if (_services.Input.KeyPressed(Keys.D1))
+        {
+            _services.Camera.ConfigureView(16, 16, _world.Map.TileSize);
+        }
+        else if (_services.Input.KeyPressed(Keys.D2))
+        {
+            _services.Camera.ConfigureView(32, 32, _world.Map.TileSize);
+        }
+        else if (_services.Input.KeyPressed(Keys.D3))
+        {
+            _services.Camera.ConfigureView(16, 32, _world.Map.TileSize);
+        }
+
+        _services.CameraController.CenterOn(_player.Transform.Position, _world.Map.TileSize);
     }
 
     public override void Draw(GameTime gameTime)

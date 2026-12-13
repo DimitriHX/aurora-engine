@@ -4,6 +4,7 @@ using Aurora.Engine.Scenes;
 using Aurora.Game.Composition;
 using Aurora.Game.Scenes;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace Aurora.Game;
 
@@ -13,6 +14,7 @@ public class GameRoot : Microsoft.Xna.Framework.Game
     private readonly SceneManager _sceneManager;
     private readonly GameConfig _config;
     private ServiceRegistry? _services;
+    private int _targetFps = 30;
 
     public GameRoot()
     {
@@ -21,7 +23,7 @@ public class GameRoot : Microsoft.Xna.Framework.Game
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-        Window.Title = "Aurora Engine";
+        Window.Title = "Aurora Engine [30 FPS]";
 
         string configPath = Path.Combine(AppContext.BaseDirectory, "Content", "game.json");
         _config = File.Exists(configPath)
@@ -33,8 +35,32 @@ public class GameRoot : Microsoft.Xna.Framework.Game
         _graphics.PreferredBackBufferWidth = _config.Viewport.Width;
         _graphics.PreferredBackBufferHeight = _config.Viewport.Height;
 
+        // Configurar 30 FPS iniciales directamente sin aplicar cambios al dispositivo antes de su creación
         IsFixedTimeStep = true;
-        TargetElapsedTime = TimeSpan.FromSeconds(1d / 60d);
+        _graphics.SynchronizeWithVerticalRetrace = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1d / 30d);
+    }
+
+    public void SetTargetFps(int fps)
+    {
+        _targetFps = fps;
+        if (fps <= 0)
+        {
+            IsFixedTimeStep = false;
+            _graphics.SynchronizeWithVerticalRetrace = false;
+            if (GraphicsDevice != null)
+                _graphics.ApplyChanges();
+            Window.Title = "Aurora Engine [Unlocked FPS]";
+        }
+        else
+        {
+            IsFixedTimeStep = true;
+            _graphics.SynchronizeWithVerticalRetrace = true;
+            TargetElapsedTime = TimeSpan.FromSeconds(1d / fps);
+            if (GraphicsDevice != null)
+                _graphics.ApplyChanges();
+            Window.Title = $"Aurora Engine [{fps} FPS]";
+        }
     }
 
     protected override void Initialize()
@@ -57,6 +83,19 @@ public class GameRoot : Microsoft.Xna.Framework.Game
             if (_services.Input.ExitRequested())
             {
                 Exit();
+            }
+            // Teclas para cambiar el límite de fotogramas (FPS) en tiempo real
+            if (_services.Input.KeyPressed(Keys.F1))
+            {
+                SetTargetFps(30);
+            }
+            else if (_services.Input.KeyPressed(Keys.F2))
+            {
+                SetTargetFps(60);
+            }
+            else if (_services.Input.KeyPressed(Keys.F3))
+            {
+                SetTargetFps(0); // Ilimitados / Desbloqueado
             }
         }
 

@@ -15,13 +15,11 @@ public class CameraController
         _viewport = viewport;
     }
 
-    public void CenterOn(SysVector2 targetPosition)
+    public void CenterOn(SysVector2 targetPosition, float tileSize = 0f)
     {
-        Vector2 halfViewport = new(
-            _viewport.Width * 0.5f,
-            _viewport.Height * 0.5f
-        );
+        float px = (int)targetPosition.X;
+        float py = (int)targetPosition.Y;
 
-        _camera.Position = (Vector2)targetPosition - halfViewport;
+        _camera.Position = new Vector2(px, py) + new Vector2(tileSize * 0.5f);
     }
 }

@@ -34,8 +34,8 @@ public class TileRenderer
                 Rectangle destination = new(
                     x * map.TileSize,
                     y * map.TileSize,
-                    map.TileSize,
-                    map.TileSize
+                    map.TileSize + 1,
+                    map.TileSize + 1
                 );
 
                 _spriteBatch.Draw(
@@ -76,8 +76,8 @@ public class TileRenderer
                 Rectangle destination = new(
                     x * map.TileSize,
                     y * map.TileSize,
-                    map.TileSize,
-                    map.TileSize
+                    map.TileSize + 1,
+                    map.TileSize + 1
                 );
 
                 _spriteBatch.Draw(
